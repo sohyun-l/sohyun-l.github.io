@@ -32,17 +32,17 @@ function start() {
   const NAV = { about: 'Back to the start.', publications: 'All the papers, by year.', gallery: 'Photos!', blog: 'Blog posts.', 'curriculum vitae': 'The CV.' };
   // one line per paper, short enough to fit the bubble
   const PAPER = {
-    lee2026selfcompensatingvla: "Robots don't move exactly as told. The VLA learns, on the job, to pre-compensate.",
-    lee2025dicotta: 'Adapts to ever-changing test domains, and stays ready for the next one.',
-    yoon2026metalens: 'A flat metalens that filters out nearby raindrops, fences and dust.',
-    lee2026moga: 'Promptable video segmentation that stays robust, frame after frame.',
+    lee2026selfcompensatingvla: "Robots don't move exactly as told. The VLA learns from that gap, on the job, and pre-compensates.",
+    lee2025dicotta: 'Keeps adapting as test domains change, learning what they share, so the next one is no surprise.',
+    yoon2026metalens: 'A flat metalens: light from far passes, light from nearby raindrops, fences and dust is stopped.',
+    lee2026moga: "Video segmentation that stays robust: each tracked object's memory guides its own fix, frame after frame.",
     lee2025garasam: 'A robust SAM: a gate picks how much adapter rank each input needs.',
-    lee2024frest: 'No clean labels needed: restores features hurt by adverse conditions.',
+    lee2024frest: 'No source data needed: it separates the weather from the features, then restores them.',
     sehyun2023active: 'Asks which classes appear in a superpixel, then works out which pixel is which.',
-    lee2023pid: 'Human poses in extremely low light, with a new real dataset 🌙',
-    sehyun2022combating: 'Picks what to label so class proportions match across domains.',
+    lee2023pid: 'Poses in near darkness: a paired well-lit shot guides training 🌙',
+    sehyun2022combating: 'Labels target samples that mirror the whole target set, then matches class proportions across domains.',
     lee2022fifo: 'A fog-pass filter pulls out the fog, so features stop telling foggy from clear 🌫️',
-    kang2022style: 'Keeps inventing novel styles in training, to generalize to new domains.',
+    kang2022style: 'Keeps inventing styles unlike any seen so far, to generalize to new domains.',
   };
   // the section a hovered heading or block belongs to
   const BLOCKS = '.hero-header, .hero-bio, .news, .news-band, .experience, .education, .services, .honors, .mapmyvisitors-widget';
@@ -138,19 +138,19 @@ function start() {
 
   // what the bear acts out on each paper, after its idea
   const ACT = {
-    lee2026selfcompensatingvla: 'tame',      // execution errors: a jittery robot arm, calmed down
-    lee2025dicotta: 'tta',                   // continual TTA: the same bear while the domain keeps changing; each time it is
-                                             // puzzled for a moment, then adapts (gears up for it)
+    lee2026selfcompensatingvla: 'tame',      // execution errors: the arm lands off target (sag, slack); learning from the gap, it closes in
+    lee2025dicotta: 'tta',                   // continual TTA: the same bear while the domain keeps changing; puzzled less and
+                                             // less with every domain it has seen, then adapts (gears up for it)
     yoon2026metalens: 'lens',                // metalens: drops and dust on the lens, still a clear view
     lee2026moga: 'film',                     // robust video segmentation: films steadily through video corruptions (motion blur,
                                              // noise, defocus, compression, low contrast), the seasons, and an unseen one
     lee2025garasam: 'conditions',            // robust SAM: rank components lit per input, even an unseen one
     lee2024frest: 'restore',                 // restoration: rain, snow, fog, dark, shaking each one off
     sehyun2023active: 'ask',                 // active learning: a superpixel is queried, every class in it ticked, then its pixels sorted out
-    lee2023pid: 'night',                     // low-light pose: lights down, strikes poses
+    lee2023pid: 'night',                     // low-light pose: a well-lit twin shot first, then lights down, strikes poses
     sehyun2022combating: 'balance',          // label shift: target class proportions brought to match the source
     lee2022fifo: 'fifo',                     // fog-pass filter: the fog is pulled into a filter; foggy or clear, it can't tell
-    kang2022style: 'style',                  // novel styles: an artist painting, the coat keeps trying new colours
+    kang2022style: 'style',                  // novel styles: an artist painting, each new coat colour far from the ones before
     // and the page's sections
     'sec:news': 'news',                      // reads the paper
     'sec:experience': 'globe',               // spins a globe: places worked and visited
@@ -1142,7 +1142,7 @@ function start() {
     wake();
     if (compact()) return;                                       // phones: a finger drag is not a hover; scrolling decides
     const el = e.target instanceof Element ? e.target : null;
-    st.onFig = !!(el && el.closest('.pub-fig'));
+    st.onFig = false;
     const spot = spotOf(el);
     if (spot && spot !== st.hover) {
       showSpot(spot, el);
@@ -1409,9 +1409,12 @@ function start() {
         if (c < 2.2) {                                             // bear: easy there, a gentle pat
           const pat = sd > 0 ? P.armR : P.armL;                     // easy there: a pat, with the paw on the robot's side
           pat.rotation.z = sd * (0.2 + 0.5 * still); pat.rotation.x = (-1.3 + Math.sin(A * 9) * 0.3) * still;
-          j1.rotation.z = sd * (-0.45 - wildK * (0.55 * Math.sin(A * 13) + 0.3 * Math.sin(A * 23)));   // keeps missing the spot it was told
-          j2.rotation.z = sd * (-0.95 - wildK * 0.7 * Math.sin(A * 17 + 1));
-          PR.robot.position.x = RX + wildK * 0.05 * Math.sin(A * 31);
+          // executed ≠ commanded: the arm sags short of the spot it was told (payload, friction), with a little slack;
+          // learning online from that residual, the gap shrinks
+          j1.rotation.z = sd * (-0.45 + wildK * (0.42 + 0.06 * Math.sin(A * 11)));
+          j2.rotation.z = sd * (-0.95 + wildK * (0.55 + 0.05 * Math.sin(A * 13 + 1)));
+          if (st.tameGap !== A - c) { st.tameGap = A - c; say('Commanded ≠ executed → learning from the gap…', 1600); }
+          PR.robot.position.x = RX;
         } else {                                                   // tamed: smooth and steady, a happy hop
           const v = c - 2.2;
           j1.rotation.z = sd * (-0.45 - 0.02 * Math.sin(v * 2.6)); j2.rotation.z = sd * (-0.95 - 0.02 * Math.sin(v * 2.6 + 1));   // right on it
@@ -1424,16 +1427,17 @@ function start() {
       }
       case 'tta': {                                                // continual TTA: same bear, the world keeps changing
         const n = Math.floor(A / 2.3), D = TTA[n % TTA.length], c = A % 2.3;
-        if (D.w === 'night') light = 0.3; else if (D.w === 'bright') light = 1.75; else wx[D.w] = 1;
-        ttaNow = n % TTA.length; ttaSeen = Math.min(TTA.length, n + (c >= 0.6 ? 1 : 0));
-        if (c < 0.6) { hyT = Math.sin(c * 28) * 0.35; P.head.rotation.z = 0.2 * still; markCh = '?'; }   // huh? a new domain
+        const q = Math.max(0.12, 0.6 - 0.1 * (n % TTA.length));                            // what it learnt from past domains carries over:
+        if (D.w === 'night') light = 0.3; else if (D.w === 'bright') light = 1.75; else wx[D.w] = 1;   // puzzled less each time
+        ttaNow = n % TTA.length; ttaSeen = Math.min(TTA.length, n + (c >= q ? 1 : 0));
+        if (c < q) { hyT = Math.sin(c * 28) * 0.35; P.head.rotation.z = 0.2 * still; markCh = '?'; }   // huh? a new domain
         else {                                                                            // adapted, at test time: a nod and a sparkle
-          if (c < 1.3) markCh = '!';                                                        // got it
-          if (D !== st.ttaSaid) { st.ttaSaid = D; say(`Continual TTA · ${D.name} → adapted, nothing forgotten ✓`, 1900); }
+          if (c < q + 0.7) markCh = '!';                                                    // got it
+          if (D !== st.ttaSaid) { st.ttaSaid = D; say(n % TTA.length < 2 ? `${D.name} → adapting, learning what domains share` : `${D.name} → new, but ready ✓`, 1900); }
           if (D.gear === 'snowman') { snowy = 1; want = 'snowman'; }                       // in the snow it becomes a snowman,
           else if (D.gear === 'lantern' || D.gear === 'phones') want = D.gear;             // in the dark it holds a lantern, in the noise wears headphones
-          if (c < 0.9) { root.position.y += Math.sin((c - 0.6) / 0.3 * Math.PI) * 0.12 * still; sparkle = 1; }
-          hx = c < 1.1 ? 0.25 * Math.sin((c - 0.6) / 0.5 * Math.PI) : 0;
+          if (c < q + 0.3) { root.position.y += Math.sin((c - q) / 0.3 * Math.PI) * 0.12 * still; sparkle = 1; }
+          hx = c < q + 0.5 ? 0.25 * Math.sin((c - q) / 0.5 * Math.PI) : 0;
         }
         break;
       }
@@ -1465,7 +1469,7 @@ function start() {
           sparkle = 1; hx = 0.25;
         }
         if (c >= 2.3 && c < 2.7) root.position.y += Math.sin((c - 2.3) / 0.4 * Math.PI) * 0.15 * still;
-        if (c >= 2.3 && st.restSaid !== A - c) { st.restSaid = A - c; say('Restored ✨', 900); }
+        if (c >= 2.3 && st.restSaid !== A - c) { st.restSaid = A - c; say('Weather split off → features restored ✨', 1300); }
         break;
       }
       case 'lens': {                                               // the lens up to its eye: drops land on it, the metalens filters them out
@@ -1475,7 +1479,7 @@ function start() {
         hyT = 0; hx = 0; P.head.rotation.z = -0.06 * still;
         lensDrops.forEach((d) => { d.material.opacity = 0.85 * (1 - f); d.visible = f < 0.98; });
         eyeBig = 1;                                                 // its eye, huge behind the glass
-        if (f >= 1) { sparkle = 1; if (st.lensSaid !== A - c) { st.lensSaid = A - c; say('Drops filtered out → clear view ✓', 1300); } }
+        if (f >= 1) { sparkle = 1; if (st.lensSaid !== A - c) { st.lensSaid = A - c; say('Near drops → stop bands, filtered · far view sharp ✓', 1500); } }
         break;
       }
       case 'film': {                                               // keeps filming steadily as conditions change frame to frame
@@ -1506,8 +1510,10 @@ function start() {
         drawQuery(A); hx = 0.3; P.head.rotation.z = Math.sin(A * 3) * 0.06;
         break;
       case 'night': {                                              // nearly pitch dark: only its keypoints glow as it poses
-        light = 0.05; dark = 1;
-        const k2 = Math.floor(A / 0.9) % 3;
+        const nc = A % 3.6, lit = nc < 0.6 ? 1 : nc < 1.1 ? 1 - (nc - 0.6) / 0.5 : 0;   // first its well-lit twin shot, fading out
+        light = 0.05 + 0.95 * lit; dark = lit > 0.5 ? 0 : 1;
+        if (nc < 0.6 && st.nightSaid !== A - nc) { st.nightSaid = A - nc; say('Well-lit twin shot → learns poses that ignore the light', 1600); }
+        const k2 = Math.floor(Math.max(0, nc - 0.9) / 0.9) % 3;
         const L = [[-2.6, 2.6, 0], [-1.5, 1.5, 0.4], [-2.6, 0.5, -0.4]][k2];
         P.armL.rotation.z = -0.2 + (L[0] + 0.2) * still; P.armR.rotation.z = 0.2 + (L[1] - 0.2) * still; P.legR.rotation.z = L[2] * still;
         break;
@@ -1719,7 +1725,8 @@ function start() {
     }
     // the coat tries new colours for the style paper, and settles back otherwise
     if (st.act === 'style') {                                  // the artist paints; the coat (and brush) keep trying new colours
-      M.coat.color.setHSL((0.13 + A * 0.18) % 1, 0.7, 0.56); brushTip.color.setHSL((0.13 + A * 0.18 + 0.5) % 1, 0.7, 0.5);
+      const hue = (0.13 + Math.floor(A / 0.9) * 0.618034) % 1, nextHue = (hue + 0.618034) % 1;   // each new style far from all before
+      M.coat.color.lerp(_c.setHSL(hue, 0.7, 0.56), Math.min(1, dt * 10)); brushTip.color.setHSL(nextHue, 0.7, 0.5);
       P.armL.rotation.x = -1.0 * still; P.armL.rotation.z = -0.35;
       P.armR.rotation.x = (-1.25 + 0.3 * Math.sin(A * 6)) * still; P.armR.rotation.z = 0.2 + 0.25 * Math.sin(A * 3) * still; hx = 0.2;
     }

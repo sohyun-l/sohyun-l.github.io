@@ -3,23 +3,18 @@
 <!-- _layouts/bib.html -->
       <div class="row">            
       <div class="col-sm-3">
-        {% if entry.preview_figure -%}
-          {%- comment -%} Interactive figure drawn by assets/js/pub-fig.js; the teaser image is the no-JS fallback. {%- endcomment -%}
-          <div class="pub-media pub-fig">
-            <canvas data-fig-scene="{{ entry.preview_figure }}" role="img" aria-label="{{ entry.title | strip_html | escape }} (interactive figure)"></canvas>
-            {%- if entry.img_path %}
-            <noscript>{% include figure.html path=entry.img_path class="img-fluid rounded z-depth-1" %}</noscript>
+        {%- if entry.img_path %}
+          {%- comment -%} Still teaser; a second image or a looping clip fades in over it while the row is hovered (tap on touch screens). See _includes/scripts/pub_hover_video.html. {%- endcomment -%}
+          {%- assign hover_ext = entry.hover_path | split: '.' | last %}
+          <div class="pub-thumb{% if entry.hover_path %} has-hover{% endif %}">
+            <img class="pub-still" src="{{ entry.img_path | relative_url }}" alt="{{ entry.title | strip_html | escape }}" loading="lazy" decoding="async">
+            {%- if entry.hover_path %}
+              {%- if hover_ext == 'mp4' %}
+            <video class="pub-hover" data-src="{{ entry.hover_path | relative_url }}" muted loop playsinline preload="none" aria-hidden="true"></video>
+              {%- else %}
+            <img class="pub-hover" src="{{ entry.hover_path | relative_url }}" alt="" loading="lazy" decoding="async" aria-hidden="true">
+              {%- endif %}
             {%- endif %}
-          </div>
-          <script defer src="{{ '/assets/js/pub-fig.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-        {% elsif entry.img_path -%}
-          <div class="pub-media{% if entry.hover_video_path %} has-hover-video{% endif %}">
-            {% include figure.html path=entry.img_path class="img-fluid rounded z-depth-1" zoomable=true %}
-            {%- if entry.hover_video_path -%}
-              <video class="pub-hover-video"
-                     src="{{ entry.hover_video_path | prepend: '/' | relative_url }}"
-                     muted loop playsinline preload="metadata"></video>
-            {%- endif -%}
           </div>
         {%- endif %}
       </div>

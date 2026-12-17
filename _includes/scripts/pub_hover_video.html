@@ -1,20 +1,42 @@
-<!-- Play the .pub-hover-video muted+looped while its publication row is
-     hovered; pause + rewind on leave. Save network by only loading the
-     src when the row is first hovered. -->
+<!-- Publication teasers: while a publication row is hovered its .pub-thumb
+     gets .is-active, which fades the hover image / clip in over the still.
+     Clips load their src on first use and rewind when the pointer leaves.
+     Touch screens have no hover, so a tap on the row (outside its links)
+     toggles it instead, one row at a time. -->
 <script>
 (function () {
   var rows = document.querySelectorAll('.publications ol.bibliography > li');
   if (!rows.length) return;
+  var noHover = window.matchMedia('(hover: none)').matches;
+  var current = null;
   rows.forEach(function (row) {
-    var video = row.querySelector('.pub-hover-video');
-    if (!video) return;
-    row.addEventListener('mouseenter', function () {
-      video.play().catch(function () { /* autoplay may be blocked; ignore */ });
-    });
-    row.addEventListener('mouseleave', function () {
-      video.pause();
-      video.currentTime = 0;
-    });
+    var thumb = row.querySelector('.pub-thumb.has-hover');
+    if (!thumb) return;
+    var video = thumb.querySelector('video.pub-hover');
+    function show() {
+      if (current && current !== hide) current();
+      thumb.classList.add('is-active');
+      if (video) {
+        if (!video.getAttribute('src')) video.setAttribute('src', video.dataset.src);
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      current = hide;
+    }
+    function hide() {
+      thumb.classList.remove('is-active');
+      if (video) { video.pause(); try { video.currentTime = 0; } catch (e) {} }
+      if (current === hide) current = null;
+    }
+    if (noHover) {
+      row.addEventListener('click', function (e) {
+        if (e.target.closest('a, button')) return;
+        thumb.classList.contains('is-active') ? hide() : show();
+      });
+    } else {
+      row.addEventListener('mouseenter', show);
+      row.addEventListener('mouseleave', hide);
+    }
   });
 })();
 </script>
