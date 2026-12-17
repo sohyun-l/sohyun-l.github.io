@@ -882,6 +882,13 @@ footer.sticky-bottom {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   max-height: 2.9em;
+  // Phones: the band text gets its own row but is still narrow, so allow
+  // a third line (two lines cut the venue off the end of longer items).
+  @media (max-width: 640px) {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    max-height: 4.35em;
+  }
 }
 .news-band-date {
   color: var(--global-text-color-light);
