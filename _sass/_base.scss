@@ -1655,3 +1655,15 @@ html, body { overflow-x: clip; }
   pointer-events: none;
   z-index: 1500;
 }
+
+// "hover over a figure" hint above publication lists (tap wording on touch screens)
+.pub-hint {
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+  margin: 0.25rem 0 0.75rem;
+  .pub-hint-touch { display: none; }
+  @media (hover: none) {
+    .pub-hint-hover { display: none; }
+    .pub-hint-touch { display: inline; }
+  }
+}

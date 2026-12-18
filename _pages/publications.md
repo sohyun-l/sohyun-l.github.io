@@ -12,6 +12,7 @@ nav: true
     <a href="#y{{y}}">{{y}}</a>
   {%- endfor -%}
 </nav>
+{% include pub_hint.html %}
 
 <div class="publications">
 
