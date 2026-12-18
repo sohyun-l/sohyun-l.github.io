@@ -15,10 +15,12 @@ inline: true
 - IEEE/CVF International Conference on Computer Vision (ICCV)
 - European Conference on Computer Vision (ECCV)
 - Conference on Neural Information Processing Systems (NeurIPS)
+- International Conference on Machine Learning (ICML)
 - International Conference on Learning Representations (ICLR)
 - Conference on Robot Learning (CoRL)
 - IEEE International Conference on Robotics & Automation (ICRA)
 - AAAI Conference on Artificial Intelligence (AAAI)
 - IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)
 - Asian Conference on Computer Vision (ACCV)
+- Eurographics
 
