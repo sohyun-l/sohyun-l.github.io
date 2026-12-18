@@ -977,10 +977,8 @@ footer.sticky-bottom {
   @media (max-width: 575.98px) {
     &:last-child { padding-bottom: 0.5rem; }
   }
-  &:hover {
-    background-color: var(--global-card-bg-color);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  @media (hover: hover) {
+    &:hover { background-color: var(--global-card-bg-color); }
   }
 
   // Thumbnail treatment.
@@ -997,12 +995,14 @@ footer.sticky-bottom {
   .title {
     font-size: 1.02rem;
     font-weight: 600;
+    @media (max-width: 575.98px) { font-size: 0.98rem; }
     letter-spacing: -0.005em;
     line-height: 1.35;
     margin-bottom: 0.25rem;
   }
   .author {
-    font-size: 0.9rem;
+    font-size: 0.86rem;
+    @media (max-width: 575.98px) { font-size: 0.82rem; }
     line-height: 1.5;
     color: var(--global-text-color);
     margin-bottom: 0.15rem;
@@ -1015,7 +1015,8 @@ footer.sticky-bottom {
     }
   }
   .periodical {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
+    @media (max-width: 575.98px) { font-size: 0.8rem; }
     color: var(--global-text-color-light);
     font-style: italic;
     margin-bottom: 0.4rem;
@@ -1308,10 +1309,9 @@ code {
 .pub-thumb {
   position: relative;
   aspect-ratio: 4 / 3;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   background-color: #ffffff;
-  border: 1px solid var(--global-divider-color);
   img, video {
     position: absolute;
     inset: 0;
@@ -1330,7 +1330,16 @@ code {
     background-color: #ffffff;
   }
   &.is-active .pub-hover { opacity: 1; }
+  // Phones: a shorter 16:10 frame with the figure contained, so a cover
+  // never fills the whole screen.
+  @media (max-width: 575.98px) {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0.75rem;
+    img, video { object-fit: contain; }
+  }
 }
+// Light theme: white figure backgrounds melt into the page (chrockey style).
+html:not([data-theme="dark"]) .pub-thumb { mix-blend-mode: multiply; }
 .publications ol.bibliography > li .col-sm-3 { align-self: flex-start; }
 
 // Anchor link on hover for the about-page section headings — a subtle
