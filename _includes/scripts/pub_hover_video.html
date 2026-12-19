@@ -1,6 +1,8 @@
 <!-- Publication teasers: while a publication row is hovered its .pub-thumb
-     gets .is-active, which fades the hover image / clip in over the still.
-     Clips load their src on first use and rewind when the pointer leaves.
+     gets .is-active, which shows the hover image / clip over the still.
+     A clip starts on the still (it is also its poster) and plays once into
+     the result, then holds; it is fetched when its row nears the viewport.
+     On leave the result fades back to the still and the clip rewinds.
      Touch screens have no hover, so a tap on the row (outside its links)
      toggles it instead, one row at a time. -->
 <script>
@@ -9,15 +11,30 @@
   if (!rows.length) return;
   var noHover = window.matchMedia('(hover: none)').matches;
   var current = null;
+  function load(video) {
+    if (video && !video.getAttribute('src')) {
+      video.setAttribute('preload', 'auto');
+      video.setAttribute('src', video.dataset.src);
+    }
+  }
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { load(e.target); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '300px 0px' }) : null;
   rows.forEach(function (row) {
     var thumb = row.querySelector('.pub-thumb.has-hover');
     if (!thumb) return;
     var video = thumb.querySelector('video.pub-hover');
+    var rewind = null;
+    if (video && io) io.observe(video);
     function show() {
       if (current && current !== hide) current();
+      clearTimeout(rewind);
       thumb.classList.add('is-active');
       if (video) {
-        if (!video.getAttribute('src')) video.setAttribute('src', video.dataset.src);
+        load(video);
+        try { video.currentTime = 0; } catch (e) {}
         var p = video.play();
         if (p && p.catch) p.catch(function () {});
       }
@@ -25,7 +42,14 @@
     }
     function hide() {
       thumb.classList.remove('is-active');
-      if (video) { video.pause(); try { video.currentTime = 0; } catch (e) {} }
+      if (video) {
+        clearTimeout(rewind);
+        rewind = setTimeout(function () {
+          if (thumb.classList.contains('is-active')) return;
+          video.pause();
+          try { video.currentTime = 0; } catch (e) {}
+        }, 300);
+      }
       if (current === hide) current = null;
     }
     if (noHover) {

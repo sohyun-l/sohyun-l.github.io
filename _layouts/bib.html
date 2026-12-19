@@ -4,13 +4,13 @@
       <div class="row">            
       <div class="col-sm-3">
         {%- if entry.img_path %}
-          {%- comment -%} Still teaser; a second image or a looping clip fades in over it while the row is hovered (tap on touch screens). See _includes/scripts/pub_hover_video.html. {%- endcomment -%}
+          {%- comment -%} Still teaser; a second image, or a short clip that starts on the still and plays once into the result, shows while the row is hovered (tap on touch screens). See _includes/scripts/pub_hover_video.html. {%- endcomment -%}
           {%- assign hover_ext = entry.hover_path | split: '.' | last %}
           <div class="pub-thumb{% if entry.hover_path %} has-hover{% endif %}">
             <img class="pub-still" src="{{ entry.img_path | relative_url }}" alt="{{ entry.title | strip_html | escape }}" loading="lazy" decoding="async">
             {%- if entry.hover_path %}
               {%- if hover_ext == 'mp4' %}
-            <video class="pub-hover" data-src="{{ entry.hover_path | relative_url }}" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <video class="pub-hover" data-src="{{ entry.hover_path | relative_url }}" poster="{{ entry.img_path | relative_url }}" muted playsinline preload="none" aria-hidden="true"></video>
               {%- else %}
             <img class="pub-hover" src="{{ entry.hover_path | relative_url }}" alt="" loading="lazy" decoding="async" aria-hidden="true">
               {%- endif %}
