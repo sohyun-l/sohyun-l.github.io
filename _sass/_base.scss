@@ -1296,10 +1296,10 @@ code {
 // reads coral in dark mode instead of an out-of-palette blue.
 .bib-additional-info,
 .bib-award {
-  color: #5964a0;
+  color: #c2410c; // warm terracotta: stands apart from the blue author / venue links
   font-size: 0.84rem;
   font-weight: 600;
-  html[data-theme="dark"] & { color: #b4bbec; }
+  html[data-theme="dark"] & { color: #fdba74; }
 }
 
 // Publication teaser (chrockey.github.io style): one still image in a 4:3
