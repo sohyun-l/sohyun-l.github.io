@@ -2,7 +2,7 @@
             <h2 id="education">Education</h2>
             {% if site.education != blank -%} 
             <div class="table-responsive">
-              <table class="table table-sm table-borderless">
+              <table class="table table-sm table-borderless cv-table">
               {%- assign education = site.education | reverse -%} 
               {% for item in education limit: site.education_limit %} 
                 <tr>

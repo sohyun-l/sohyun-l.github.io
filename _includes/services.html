@@ -1,23 +1,20 @@
           <div class="services">
             <h2 id="services">Professional Services</h2>
-            {% if site.services != blank -%} 
+            {% if site.services != blank -%}
             <div class="table-responsive">
-              <table class="table table-sm table-borderless">
-              {%- assign services = site.services | reverse -%} 
-              {% for item in services limit: site.services_limit %} 
+              <table class="table table-sm table-borderless cv-table">
+              {%- assign services = site.services | reverse -%}
+              {% for item in services limit: site.services_limit %}
+                {%- for r in item.rows %}
                 <tr>
-                  <td>
-                    {% if item.inline -%} 
-                      {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
-                    {%- else -%} 
-                      <a class="services-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
-                    {%- endif %} 
-                  </td>
+                  <th scope="row">{{ r.label }}</th>
+                  <td>{{ r.text }}</td>
                 </tr>
-              {%- endfor %} 
+                {%- endfor %}
+              {%- endfor %}
               </table>
             </div>
-          {%- else -%} 
+          {%- else -%}
             <p>No services so far...</p>
-          {%- endif %} 
+          {%- endif %}
           </div>

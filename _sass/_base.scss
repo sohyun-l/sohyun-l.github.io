@@ -448,22 +448,19 @@ footer.sticky-bottom {
       font-size: 1.5rem;
     }
   }
+  // Year: a small left-aligned label on its own row above that year's
+  // papers (the year jumper at the top handles navigation).
   h2.year {
     color: var(--global-text-color-light);
     border-top: 1px solid var(--global-divider-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: left;
     padding-top: 1rem;
-    margin-top: 2rem;
-    margin-bottom: -2rem;
-    text-align: right;
-    // On phones the thumbnail stacks above the text, so the year can't
-    // tuck in beside the entry — give it its own compact row instead.
-    @media (max-width: 575.98px) {
-      font-size: 1.5rem;
-      padding-top: 0.75rem;
-      margin-top: 0.75rem;
-      margin-bottom: 0;
-      & + .bibliography > li:first-child { padding-top: 0.5rem; }
-    }
+    margin-top: 1.5rem;
+    margin-bottom: 0;
+    & + .bibliography > li:first-child { padding-top: 0.6rem; }
   }
   ol.bibliography {
     list-style: none;
@@ -762,11 +759,10 @@ footer.sticky-bottom {
   }
 }
 
-// Shared: news/experience/honors table typography — muted date column,
-// slightly tighter row padding, better vertical rhythm.
+// Shared: news + CV-style tables (experience, education, services, honors)
+// — muted left column, slightly tighter row padding, better vertical rhythm.
 .news table,
-.experience table,
-.honors table {
+.cv-table {
   th[scope="row"] {
     color: var(--global-text-color-light);
     font-weight: 500;
@@ -1298,8 +1294,12 @@ code {
 
 // Additional-info span in bib entries: follow the theme accent so it
 // reads coral in dark mode instead of an out-of-palette blue.
-.bib-additional-info {
-  color: var(--global-theme-color);
+.bib-additional-info,
+.bib-award {
+  color: #5964a0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  html[data-theme="dark"] & { color: #b4bbec; }
 }
 
 // Publication teaser (chrockey.github.io style): one still image in a 4:3
@@ -1676,4 +1676,23 @@ html, body { overflow-x: clip; }
     .pub-hint-hover { display: none; }
     .pub-hint-touch { display: inline; }
   }
+}
+
+// CV-style sections share one left-column width so their text columns line up.
+.cv-table {
+  th[scope="row"] { width: 10rem; }
+  td > ul { margin-bottom: 0; padding-left: 1.2rem; }
+  .honor-top { font-weight: 600; }
+  .honor-note { font-size: 0.85rem; color: var(--global-text-color-light); }
+  // Phones: the left column sits above its text instead of squeezing it.
+  @media (max-width: 575.98px) {
+    tr, th[scope="row"], td { display: block; width: auto; }
+    th[scope="row"] { padding-bottom: 0; }
+    th[scope="row"]:empty { display: none; }
+    td { padding-top: 0.1rem; }
+  }
+}
+.honors .cv-table {
+  th[scope="row"] { padding-top: 0.35rem; }
+  td { padding-top: 0.3rem; padding-bottom: 0.3rem; }
 }

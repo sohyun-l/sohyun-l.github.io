@@ -1,6 +1,6 @@
 ---
 layout: post
-start_end: "Oct., 2024 - Jan. 2026"
+start_end: "Oct 2024 – Jan 2026"
 inline: true
 ---
 

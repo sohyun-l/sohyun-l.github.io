@@ -2,7 +2,7 @@
             <h2 id="experience">Experience</h2>
             {% if site.experience != blank -%} 
             <div class="table-responsive">
-              <table class="table table-sm table-borderless">
+              <table class="table table-sm table-borderless cv-table">
               {%- assign experience = site.experience | reverse -%} 
               {% for item in experience limit: site.experience_limit %} 
                 <tr>

@@ -1,6 +1,6 @@
 ---
 layout: post
-start_end: "Mar., 2026 - Present"
+start_end: "Mar 2026 – Present"
 inline: true
 ---
 
