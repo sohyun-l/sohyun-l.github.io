@@ -10,7 +10,7 @@
             <img class="pub-still" src="{{ entry.img_path | relative_url }}" alt="{{ entry.title | strip_html | escape }}" loading="lazy" decoding="async">
             {%- if entry.hover_path %}
               {%- if hover_ext == 'mp4' %}
-            <video class="pub-hover" data-src="{{ entry.hover_path | relative_url }}" poster="{{ entry.img_path | relative_url }}" muted playsinline preload="none" aria-hidden="true"></video>
+            <video class="pub-hover" data-src="{{ entry.hover_path | relative_url }}" poster="{{ entry.img_path | relative_url }}" muted{% if entry.hover_loop %} loop{% endif %} playsinline preload="none" aria-hidden="true"></video>
               {%- else %}
             <img class="pub-hover" src="{{ entry.hover_path | relative_url }}" alt="" loading="lazy" decoding="async" aria-hidden="true">
               {%- endif %}
