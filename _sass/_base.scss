@@ -1318,6 +1318,7 @@ code {
     display: block;
     width: 100%;
     height: 100%;
+    max-width: none; // the site-wide img cap (90vw) would make the still narrower than the clip on phones
     object-fit: cover;
     border-radius: 0 !important;
     box-shadow: none !important;
