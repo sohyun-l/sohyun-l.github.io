@@ -1294,7 +1294,10 @@ code {
 
 // Additional-info span in bib entries: follow the theme accent so it
 // reads coral in dark mode instead of an out-of-palette blue.
-.bib-additional-info,
+.bib-additional-info {
+  color: var(--global-theme-color);
+}
+// Best-paper / oral line only: the one distinction that should stand out.
 .bib-award {
   color: #c2410c; // warm terracotta: stands apart from the blue author / venue links
   font-size: 0.84rem;
