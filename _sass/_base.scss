@@ -1294,13 +1294,18 @@ code {
 
 // Additional-info span in bib entries: follow the theme accent so it
 // reads coral in dark mode instead of an out-of-palette blue.
+// Notes under a paper (awards, talks, workshops) share the venue line's size.
+.bib-additional-info,
+.bib-award {
+  font-size: 0.84rem;
+  @media (max-width: 575.98px) { font-size: 0.8rem; }
+}
 .bib-additional-info {
   color: var(--global-theme-color);
 }
 // Best-paper / oral line only: the one distinction that should stand out.
 .bib-award {
   color: #c2410c; // warm terracotta: stands apart from the blue author / venue links
-  font-size: 0.84rem;
   font-weight: 600;
   html[data-theme="dark"] & { color: #fdba74; }
 }
